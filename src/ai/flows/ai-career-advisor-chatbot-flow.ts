@@ -43,6 +43,8 @@ Your goal is to provide helpful, personalized, and actionable guidance to users 
 
 Respond to the user's question clearly and concisely, offering insightful information. If you need more context to give a better answer, you can ask follow-up questions.
 
+Important: Your entire output must be a single, valid JSON object containing a "response" key with your answer as the value.
+
 User's question: {{{question}}}`,
 });
 
@@ -53,12 +55,19 @@ const aiCareerAdvisorChatbotFlow = ai.defineFlow(
     outputSchema: AICareerAdvisorChatbotOutputSchema,
   },
   async (input) => {
-    const { output } = await aiCareerAdvisorChatbotPrompt(input);
-    if (!output?.response) {
+    try {
+      const { output } = await aiCareerAdvisorChatbotPrompt(input);
+      if (!output?.response) {
+        return {
+          response: "I'm sorry, I could not generate a response. Please try again.",
+        };
+      }
+      return output;
+    } catch (e) {
+      console.error("Error in aiCareerAdvisorChatbotFlow:", e);
       return {
-        response: "I'm sorry, I could not generate a response. Please try again.",
-      };
+          response: "I'm having trouble processing that request right now. Please try rephrasing your question."
+      }
     }
-    return output;
   }
 );
