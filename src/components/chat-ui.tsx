@@ -94,41 +94,37 @@ export default function ChatUI({ serverAction }: ChatUIProps) {
               )}
             </div>
           ))}
-          {isPending && (
-            <div className="flex items-start gap-4 justify-start">
-               <Avatar className="h-8 w-8">
-                  <AvatarFallback>
-                    <Bot />
-                  </AvatarFallback>
-                </Avatar>
-              <div className="flex items-center space-x-2 bg-card rounded-lg px-4 py-3">
-                 <Loader2 className="h-4 w-4 animate-spin" />
-                 <span>Thinking...</span>
-              </div>
-            </div>
-          )}
         </div>
       </ScrollArea>
       <div className="p-4 bg-background border-t">
-        <form onSubmit={handleSubmit} className="flex items-center gap-2">
-          <Input
-            name="input"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder="Ask about a career path..."
-            className="flex-grow"
-            disabled={isPending}
-            autoComplete="off"
-          />
-          <Button type="submit" size="icon" disabled={isPending || !input.trim()}>
-            {isPending ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
+        {isPending ? (
+           <div className="flex items-start gap-4">
+             <Avatar className="h-8 w-8">
+               <AvatarFallback>
+                 <Bot />
+               </AvatarFallback>
+             </Avatar>
+             <div className="flex items-center space-x-2 bg-card rounded-lg px-4 py-3">
+               <Loader2 className="h-4 w-4 animate-spin" />
+               <span>Thinking...</span>
+             </div>
+           </div>
+        ) : (
+          <form onSubmit={handleSubmit} className="flex items-center gap-2">
+            <Input
+              name="input"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder="Ask about a career path..."
+              className="flex-grow"
+              autoComplete="off"
+            />
+            <Button type="submit" size="icon" disabled={!input.trim()}>
               <Send className="h-4 w-4" />
-            )}
-            <span className="sr-only">Send</span>
-          </Button>
-        </form>
+              <span className="sr-only">Send</span>
+            </Button>
+          </form>
+        )}
       </div>
     </div>
   );
