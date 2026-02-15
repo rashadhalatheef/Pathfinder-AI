@@ -5,6 +5,7 @@ import {
   personalityQuestions,
   skillQuestions,
   workStylePreferences,
+  interestQuestions,
 } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import {
@@ -40,12 +41,13 @@ type Step =
   | 'personality'
   | 'workStyle'
   | 'difficulty'
+  | 'interests'
   | 'skills'
   | 'submitting'
   | 'results'
   | 'error';
 
-const TOTAL_STEPS = 4; // Personality, Work Style, Difficulty, Skills
+const TOTAL_STEPS = 5; // Personality, Work Style, Difficulty, Interests, Skills
 
 export default function AssessmentPage() {
   const [step, setStep] = useState<Step>('start');
@@ -57,6 +59,7 @@ export default function AssessmentPage() {
   >({});
   const [workStyleAnswers, setWorkStyleAnswers] = useState<string[]>([]);
   const [difficulty, setDifficulty] = useState('beginner');
+  const [interestAnswers, setInterestAnswers] = useState<string[]>([]);
   const [skillAnswers, setSkillAnswers] = useState<Record<string, string>>({});
 
   // State for results
@@ -79,20 +82,46 @@ export default function AssessmentPage() {
         setCurrentStepIndex(3);
         break;
       case 'difficulty':
-        setStep('skills');
+        setStep('interests');
         setCurrentStepIndex(4);
+        break;
+      case 'interests':
+        setStep('skills');
+        setCurrentStepIndex(5);
         break;
     }
   };
+  
+  const calculateSkillScores = (answers: Record<string, string>) => {
+    const scores: Record<string, {correct: number, total: number}> = {
+      programmingLogic: { correct: 0, total: 0 },
+      problemSolving: { correct: 0, total: 0 },
+      math: { correct: 0, total: 0 },
+      analyticalThinking: { correct: 0, total: 0 },
+    };
 
-  const calculateScore = (answers: Record<string, string>) => {
-    let correct = 0;
-    skillQuestions.forEach((q, index) => {
-      if (answers[index] === q.answer) {
-        correct++;
-      }
+    const questionsToScore = skillQuestions.filter(q => {
+        if (difficulty === 'beginner') return q.difficulty === 'beginner';
+        if (difficulty === 'intermediate') return ['beginner', 'intermediate'].includes(q.difficulty);
+        if (difficulty === 'advanced') return true;
+        return false;
     });
-    return (correct / skillQuestions.length) * 100;
+
+    questionsToScore.forEach(q => {
+        if (scores[q.skill]) {
+            scores[q.skill].total++;
+            if (answers[q.question] === q.answer) {
+                scores[q.skill].correct++;
+            }
+        }
+    });
+
+    return {
+      programmingLogicScore: scores.programmingLogic.total > 0 ? (scores.programmingLogic.correct / scores.programmingLogic.total) * 100 : 50,
+      problemSolvingScore: scores.problemSolving.total > 0 ? (scores.problemSolving.correct / scores.problemSolving.total) * 100 : 50,
+      mathScore: scores.math.total > 0 ? (scores.math.correct / scores.math.total) * 100 : 50,
+      analyticalThinkingScore: scores.analyticalThinking.total > 0 ? (scores.analyticalThinking.correct / scores.analyticalThinking.total) * 100 : 50,
+    };
   };
 
   const calculatePersonalityScores = (answers: Record<string, number>) => {
@@ -118,11 +147,7 @@ export default function AssessmentPage() {
     setStep('submitting');
     setError(null);
 
-    const programmingLogicScore = calculateScore(skillAnswers);
-    const problemSolvingScore = calculateScore(skillAnswers);
-    const mathScore = calculateScore(skillAnswers);
-    const analyticalThinkingScore = calculateScore(skillAnswers);
-
+    const { programmingLogicScore, problemSolvingScore, mathScore, analyticalThinkingScore } = calculateSkillScores(skillAnswers);
     const personalityScores = calculatePersonalityScores(personalityAnswers);
 
     const input: AICareerRecommendationInput = {
@@ -137,6 +162,7 @@ export default function AssessmentPage() {
       agreeablenessScore: personalityScores.agreeableness || 50,
       neuroticismScore: personalityScores.neuroticism || 50,
       workStylePreferences: workStyleAnswers,
+      itInterests: interestAnswers,
     };
 
     try {
@@ -152,6 +178,13 @@ export default function AssessmentPage() {
 
   const progressValue =
     step === 'start' ? 0 : (currentStepIndex / TOTAL_STEPS) * 100;
+
+  const questionsForLevel = skillQuestions.filter(q => {
+      if (difficulty === 'beginner') return q.difficulty === 'beginner';
+      if (difficulty === 'intermediate') return ['beginner', 'intermediate'].includes(q.difficulty);
+      if (difficulty === 'advanced') return true;
+      return false;
+  });
 
   return (
     <div className="container py-12">
@@ -267,12 +300,38 @@ export default function AssessmentPage() {
               </div>
             </div>
           )}
+          
+          {step === 'interests' && (
+            <div className="space-y-6">
+              <h3 className="text-xl font-semibold text-center">Your Interests</h3>
+              <p className="text-muted-foreground text-center">Which of these IT areas sound most interesting to you? Select all that apply.</p>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {interestQuestions.map((interest) => (
+                  <div className="flex items-center space-x-2" key={interest.id}>
+                    <Checkbox
+                      id={interest.id}
+                      onCheckedChange={(checked) => {
+                        setInterestAnswers((prev) =>
+                          checked
+                            ? [...prev, interest.label]
+                            : prev.filter((p) => p !== interest.label)
+                        );
+                      }}
+                    />
+                    <Label htmlFor={interest.id}>{interest.label}</Label>
+                  </div>
+                ))}
+              </div>
+              <div className="flex justify-end">
+                <Button onClick={handleNextStep}>Next</Button>
+              </div>
+            </div>
+          )}
 
           {step === 'skills' && (
             <div className="space-y-6">
               <h3 className="text-xl font-semibold text-center">Skill Check</h3>
-              {skillQuestions
-                .filter(q => difficulty === 'beginner' ? q.difficulty === 'beginner' : q.difficulty !== 'beginner')
+              {questionsForLevel
                 .map((q, index) => (
                   <div key={index}>
                     <p className="font-medium mb-3">{q.question}</p>
@@ -280,7 +339,7 @@ export default function AssessmentPage() {
                       onValueChange={(value) =>
                         setSkillAnswers((prev) => ({
                           ...prev,
-                          [index]: value,
+                          [q.question]: value,
                         }))
                       }
                       className="space-y-2"

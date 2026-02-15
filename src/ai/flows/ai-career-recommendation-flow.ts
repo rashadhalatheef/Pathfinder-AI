@@ -8,7 +8,7 @@
  */
 
 import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
+import {z} from 'zod';
 
 const AICareerRecommendationInputSchema = z.object({
   programmingLogicScore: z
@@ -64,6 +64,11 @@ const AICareerRecommendationInputSchema = z.object({
     .describe(
       'An array of strings describing preferred work styles (e.g., collaborative, independent, structured, flexible).'
     ),
+  itInterests: z
+    .array(z.string())
+    .describe(
+      "An array of strings describing the user's interests in IT fields (e.g., development, data, security)."
+    ),
 });
 export type AICareerRecommendationInput = z.infer<
   typeof AICareerRecommendationInputSchema
@@ -82,7 +87,7 @@ const AICareerRecommendationOutputSchema = z.object({
         reasoning: z
           .string()
           .describe(
-            'A detailed explanation of why this career is a good fit based on the user\'s skills and personality.'
+            "A detailed explanation of why this career is a good fit based on the user's skills and personality."
           ),
         suitableForYou: z
           .boolean()
@@ -126,12 +131,15 @@ Personality Quiz Results (Big Five Scores):
 - Extraversion: {{{extraversionScore}}}/100
 - Agreeableness: {{{agreeablenessScore}}}/100
 - Neuroticism: {{{neuroticismScore}}}/100
-- Work Style Preferences: {{#each workStylePreferences}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}
 
-Based on these results, recommend a list of suitable IT careers. For each recommendation, provide:
+User Preferences:
+- Work Style Preferences: {{#each workStylePreferences}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}
+- Stated IT Interests: {{#each itInterests}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}
+
+Based on these results, especially the user's stated interests, recommend a list of suitable IT careers. For each recommendation, provide:
 1.  The career name (e.g., 'Web Developer', 'Data Scientist', 'Cybersecurity Analyst').
 2.  A match score from 0-100, indicating alignment.
-3.  Detailed reasoning explaining why this career is a good fit, explicitly referencing the user's scores and preferences.
+3.  Detailed reasoning explaining why this career is a good fit, explicitly referencing the user's scores, preferences, and interests.
 4.  A boolean flag 'suitableForYou' (true if highly suitable, false otherwise).
 5.  A list of top 3-5 essential skills required for that career.
 

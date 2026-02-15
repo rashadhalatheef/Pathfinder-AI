@@ -59,6 +59,18 @@ export const skillQuestions = [
   },
   {
     skill: 'analyticalThinking',
+    question: 'A user reports a bug that you cannot reproduce. What is your first step?',
+    options: [
+      'Ask the user for more details (screenshots, steps to reproduce)',
+      'Close the bug report as "cannot reproduce"',
+      'Try to guess what the user did',
+      'Start rewriting the related code from scratch',
+    ],
+    answer: 'Ask the user for more details (screenshots, steps to reproduce)',
+    difficulty: 'beginner',
+  },
+  {
+    skill: 'analyticalThinking',
     question:
       'If all A are B, and some B are C, which statement must be true?',
     options: [
@@ -70,6 +82,44 @@ export const skillQuestions = [
     answer: 'None of the above',
     difficulty: 'intermediate',
   },
+  {
+    skill: 'programmingLogic',
+    question: 'What is a "race condition" in concurrent programming?',
+    options: [
+      'When two programs compete to finish first',
+      'An error caused by the timing of multiple, unsynchronized threads accessing shared data',
+      'A feature where code runs faster when executed multiple times',
+      'A type of network latency issue',
+    ],
+    answer: 'An error caused by the timing of multiple, unsynchronized threads accessing shared data',
+    difficulty: 'intermediate',
+  },
+  {
+    skill: 'problemSolving',
+    question: 'What data structure is most efficient for implementing a "Last-In, First-Out" (LIFO) behavior?',
+    options: ['Queue', 'Stack', 'Linked List', 'Binary Tree'],
+    answer: 'Stack',
+    difficulty: 'intermediate',
+  },
+    {
+    skill: 'programmingLogic',
+    question: 'In object-oriented programming, what is the main purpose of an interface?',
+    options: [
+      'To store data for a class',
+      'To define a contract of methods that a class must implement',
+      'To create instances of objects',
+      'To hide the implementation details of a class',
+    ],
+    answer: 'To define a contract of methods that a class must implement',
+    difficulty: 'advanced',
+  },
+    {
+    skill: 'problemSolving',
+    question: "You need to sort a very large dataset that doesn't fit into memory. Which sorting algorithm approach would be most suitable?",
+    options: ['Quick Sort', 'Bubble Sort', 'External Sort (e.g., merge sort on chunks)', 'Insertion Sort'],
+    answer: 'External Sort (e.g., merge sort on chunks)',
+    difficulty: 'advanced',
+  }
 ];
 
 export const workStylePreferences = [
@@ -79,6 +129,37 @@ export const workStylePreferences = [
   { id: 'flexible', label: 'Flexible and dynamic environment' },
   { id: 'fast-paced', label: 'Fast-paced and deadline-driven' },
   { id: 'remote', label: 'Remote work' },
+];
+
+export const interestQuestions = [
+  {
+    id: 'interest_development',
+    label: 'Building websites and web applications',
+  },
+  {
+    id: 'interest_data',
+    label: 'Analyzing data to find patterns and insights',
+  },
+  {
+    id: 'interest_security',
+    label: 'Protecting computer systems from cyber attacks',
+  },
+  {
+    id: 'interest_uidesign',
+    label: 'Designing user-friendly and visually appealing interfaces',
+  },
+  {
+    id: 'interest_cloud',
+    label: 'Working with cloud infrastructure and services (like AWS, Azure)',
+  },
+  {
+    id: 'interest_mobile',
+    label: 'Creating applications for mobile devices (iOS, Android)',
+  },
+    {
+    id: 'interest_testing',
+    label: 'Finding and fixing bugs in software (Quality Assurance)',
+  },
 ];
 
 export const careerData: Record<
