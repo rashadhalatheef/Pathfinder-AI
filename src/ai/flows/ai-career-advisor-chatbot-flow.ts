@@ -21,17 +21,17 @@ export type AICareerAdvisorChatbotInput = z.infer<
   typeof AICareerAdvisorChatbotFlowInputSchema
 >;
 
-const AICareerAdvisorChatbotOutputSchema = z
-  .string()
-  .describe("The AI career advisor's response.");
+const AICareerAdvisorChatbotOutputSchema = z.object({
+  response: z.string().describe("The AI career advisor's response."),
+});
 export type AICareerAdvisorChatbotOutput = z.infer<
   typeof AICareerAdvisorChatbotOutputSchema
 >;
 
 export async function aiCareerAdvisorChatbot(
-  question: string
+  input: AICareerAdvisorChatbotInput
 ): Promise<AICareerAdvisorChatbotOutput> {
-  return aiCareerAdvisorChatbotFlow({ question });
+  return aiCareerAdvisorChatbotFlow(input);
 }
 
 const aiCareerAdvisorChatbotPrompt = ai.definePrompt({
@@ -54,8 +54,10 @@ const aiCareerAdvisorChatbotFlow = ai.defineFlow(
   },
   async (input) => {
     const { output } = await aiCareerAdvisorChatbotPrompt(input);
-    if (!output) {
-      return "I'm sorry, I could not generate a response. Please try again.";
+    if (!output?.response) {
+      return {
+        response: "I'm sorry, I could not generate a response. Please try again.",
+      };
     }
     return output;
   }
