@@ -17,7 +17,6 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import {
-  DollarSign,
   TrendingUp,
   Globe,
   MapPin,
@@ -34,7 +33,7 @@ type Props = {
   params: { slug: string };
 };
 
-const iconMap = {
+const iconMap: Record<string, React.ReactNode> = {
     Course: <BookOpen className="h-5 w-5 text-accent" />,
     YouTube: <Youtube className="h-5 w-5 text-accent" />,
     Certification: <Award className="h-5 w-5 text-accent" />,
@@ -54,7 +53,7 @@ export default function CareerPage({ params }: Props) {
 
   const salaryChartData = [
     { name: 'Local Avg.', salary: data.salary.local.average / 1000 },
-    { name: 'Global Avg.', salary: data.salary.global.average },
+    { name: 'Global Avg.', salary: data.salary.global.average / 1000 },
   ];
 
   return (
