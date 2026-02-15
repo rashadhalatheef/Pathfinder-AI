@@ -31,20 +31,45 @@ import Link from 'next/link';
 import { dashboardData } from '@/lib/data';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Loader2 } from 'lucide-react';
+import { useUser } from '@/firebase';
 
 export default function DashboardPage() {
+  const { user, isUserLoading } = useUser();
   const avatar = PlaceHolderImages.find((img) => img.id === 'user-avatar-1');
 
+  if (isUserLoading) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <Loader2 className="h-16 w-16 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (!user) {
+    // This should ideally be handled by routing logic in a layout or middleware
+    // For now, just show a message.
+    return (
+        <div className="flex flex-col items-center justify-center h-screen text-center">
+            <p className='text-xl mb-4'>Please log in to view your dashboard.</p>
+            <Button asChild>
+                <Link href="/login">Log In</Link>
+            </Button>
+        </div>
+    );
+  }
+  
   return (
     <div className="container py-8">
       <div className="flex items-center gap-4 mb-8">
         <Avatar className="h-16 w-16">
-          {avatar && <AvatarImage src={avatar.imageUrl} alt="User Avatar" />}
-          <AvatarFallback>JD</AvatarFallback>
+          {user.photoURL ? <AvatarImage src={user.photoURL} alt={user.displayName || 'User Avatar'} /> : avatar && <AvatarImage src={avatar.imageUrl} alt="User Avatar" />}
+          <AvatarFallback>
+            {user.displayName?.charAt(0).toUpperCase() || 'U'}
+          </AvatarFallback>
         </Avatar>
         <div>
-          <h1 className="text-3xl font-bold font-headline">Welcome Back, Jane!</h1>
+          <h1 className="text-3xl font-bold font-headline">Welcome Back, {user.displayName || 'User'}!</h1>
           <p className="text-muted-foreground">Here is your career progress overview.</p>
         </div>
       </div>
