@@ -4,7 +4,7 @@ import { handleChatSubmit } from './actions';
 
 export default function AdvisorPage() {
   return (
-    <div className="h-[calc(100vh-4rem)] flex flex-col">
+    <div className="h-full flex flex-col">
       <div className="container mx-auto py-8 text-center">
         <h1 className="text-3xl font-bold font-headline">AI Career Advisor</h1>
         <p className="text-muted-foreground mt-2">

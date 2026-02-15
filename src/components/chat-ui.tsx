@@ -14,20 +14,20 @@ type Message = {
   content: string;
 };
 
-type ChatUIProps = {
+export default function ChatUI({
+  serverAction,
+}: {
   serverAction: (input: string) => Promise<string>;
-};
-
-export default function ChatUI({ serverAction }: ChatUIProps) {
+}) {
   const [messages, setMessages] = useState<Message[]>([
     { role: 'assistant', content: "Hello! How can I help you with your IT career today?" },
   ]);
   const [input, setInput] = useState('');
   const [isPending, setIsPending] = useState(false);
-  const scrollAreaRef = useRef<HTMLDivElement>(null);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
   const avatarUser = PlaceHolderImages.find(img => img.id === 'user-avatar-1');
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!input.trim() || isPending) return;
 
@@ -47,23 +47,18 @@ export default function ChatUI({ serverAction }: ChatUIProps) {
   };
 
   useEffect(() => {
-    if (scrollAreaRef.current) {
-      scrollAreaRef.current.scrollTo({
-        top: scrollAreaRef.current.scrollHeight,
-        behavior: 'smooth',
-      });
-    }
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
   return (
     <div className="flex flex-col h-full w-full max-w-4xl mx-auto">
-      <ScrollArea className="flex-grow p-4" ref={scrollAreaRef}>
+      <ScrollArea className="flex-grow p-4">
         <div className="space-y-6">
           {messages.map((message, index) => (
             <div
               key={index}
               className={cn(
-                'flex items-start gap-4',
+                'flex w-full items-start gap-4',
                 message.role === 'user' ? 'justify-end' : 'justify-start'
               )}
             >
@@ -94,21 +89,17 @@ export default function ChatUI({ serverAction }: ChatUIProps) {
               )}
             </div>
           ))}
+          <div ref={messagesEndRef} />
         </div>
       </ScrollArea>
       <div className="p-4 bg-background border-t">
         {isPending ? (
-           <div className="flex items-start gap-4">
-             <Avatar className="h-8 w-8">
-               <AvatarFallback>
-                 <Bot />
-               </AvatarFallback>
-             </Avatar>
-             <div className="flex items-center space-x-2 bg-card rounded-lg px-4 py-3">
-               <Loader2 className="h-4 w-4 animate-spin" />
-               <span>Thinking...</span>
-             </div>
-           </div>
+          <div className="flex items-center justify-center h-10">
+            <div className="flex items-center space-x-2 text-muted-foreground">
+              <Loader2 className="h-4 w-4 animate-spin" />
+              <span>Thinking...</span>
+            </div>
+          </div>
         ) : (
           <form onSubmit={handleSubmit} className="flex items-center gap-2">
             <Input
@@ -119,7 +110,7 @@ export default function ChatUI({ serverAction }: ChatUIProps) {
               className="flex-grow"
               autoComplete="off"
             />
-            <Button type="submit" size="icon" disabled={!input.trim()}>
+            <Button type="submit" size="icon" disabled={!input.trim() || isPending}>
               <Send className="h-4 w-4" />
               <span className="sr-only">Send</span>
             </Button>
