@@ -1,0 +1,302 @@
+/**
+ * This Firestore Security Ruleset is designed for the Pathfinder AI application.
+ *
+ * Core Philosophy:
+ * The security model enforces a strict segregation between globally-readable public
+ * data and privately-owned user data. This ensures that users can only access
+ * and modify their own information while allowing the application to display
+ * shared content like career paths and skills to all authenticated users.
+ *
+ * Data Structure:
+ * All private, user-generated content (test attempts, recommendations, chat history)
+ * is nested under the `/userProfiles/{userId}` collection tree. The document ID,
+ * `{userId}`, MUST match the authenticated user's Firebase Auth UID. This path-based
+ * ownership is the primary security mechanism. Public data (skills, careers,
+ * tests, etc.) resides in top-level collections, which are configured to be
+ * read-only for any signed-in user.
+ *
+ * Key Security Decisions:
+ * - User Listing Disabled: It is not possible to query or list the top-level
+ *   `/userProfiles` collection, preventing enumeration of all application users.
+ * - Strict Ownership: All write operations (create, update, delete) on user data
+ *   are strictly limited to the document owner.
+ * - Public Data is Read-Only: Top-level collections like `/skills` and `/careers`
+ *   are immutable from the client-side to protect shared application content.
+ *   Writes to these collections must be done via a trusted backend server.
+ * - Authentication Required: No data is accessible to unauthenticated users. All
+ *   reads and writes require a user to be signed in.
+ *
+ * Denormalization for Authorization:
+ * To ensure performant and secure rules, user-owned documents (e.g., UserTestAttempt)
+ * contain a denormalized `userId` field. This allows rules to validate ownership
+ * directly from the document's data on creation and update, preventing data from
+ * being associated with the wrong user and avoiding costly `get()` calls to parent
+ * documents.
+ *
+ * Structural Segregation:
+ * The separation of private data into user-specific subcollections and public data
+ * into top-level collections is a deliberate design choice. This structure makes it
+ * inherently safe to allow `list` operations on user subcollections, as the query
+ * path automatically scopes the results to the authenticated user's data.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // --------------------------------------------------------------------
+    // Helper Functions
+    // --------------------------------------------------------------------
+
+    /**
+     * Checks if the user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Checks if the currently authenticated user's UID matches the given userId.
+     * This is the fundamental check for document ownership.
+     */
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+
+    /**
+     * Verifies that a document exists before an update or delete operation.
+     * Prevents modifying or deleting data that isn't there.
+     */
+    function docExists() {
+      return resource != null;
+    }
+
+    /**
+     * A composite check for update/delete operations on user-owned documents.
+     * Ensures the user is the owner AND the document actually exists.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && docExists();
+    }
+
+    /**
+     * On CREATE: Validates that the `externalAuthId` inside a new UserProfile
+     * document matches the user's auth UID and the document's ID.
+     */
+    function userProfileHasValidAuthLinkOnCreate(userId) {
+      return request.resource.data.externalAuthId == userId;
+    }
+
+    /**
+     * On UPDATE: Enforces that the `externalAuthId` field is immutable.
+     */
+    function userProfileKeepsValidAuthLinkOnUpdate() {
+      return request.resource.data.externalAuthId == resource.data.externalAuthId;
+    }
+    
+    /**
+     * On CREATE: Validates that the `userId` inside a new user subcollection
+     * document matches the user's auth UID from the path.
+     */
+    function subcollectionHasValidOwnerLinkOnCreate(userId) {
+      return request.resource.data.userId == userId;
+    }
+
+    /**
+     * On UPDATE: Enforces that the `userId` field in a user subcollection
+     * document is immutable, preventing re-association.
+     */
+    function subcollectionKeepsValidOwnerLinkOnUpdate() {
+      return request.resource.data.userId == resource.data.userId;
+    }
+
+    // --------------------------------------------------------------------
+    // User Data Collections
+    // --------------------------------------------------------------------
+
+    /**
+     * @description Rules for a user's own profile document.
+     * @path /userProfiles/{userId}
+     * @allow A user (uid: 'user123') can (create) their own profile at `/userProfiles/user123`.
+     * @deny An anonymous user cannot (get) any user profile.
+     * @deny A signed-in user ('user456') cannot (update) another user's profile at `/userProfiles/user123`.
+     * @principle Restricts access to a user's own data tree and prevents user enumeration.
+     */
+    match /userProfiles/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && userProfileHasValidAuthLinkOnCreate(userId);
+      allow update: if isExistingOwner(userId) && userProfileKeepsValidAuthLinkOnUpdate();
+      allow delete: if isExistingOwner(userId);
+
+      /**
+       * @description Rules for a user's private test attempt records.
+       * @path /userProfiles/{userId}/testAttempts/{testAttemptId}
+       * @allow A user (uid: 'user123') can (list) their own test attempts.
+       * @deny A user (uid: 'user456') cannot (get) a test attempt belonging to 'user123'.
+       * @principle Enforces document ownership within a user's private subcollection.
+       */
+      match /testAttempts/{testAttemptId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && subcollectionHasValidOwnerLinkOnCreate(userId);
+        allow update: if isExistingOwner(userId) && subcollectionKeepsValidOwnerLinkOnUpdate();
+        allow delete: if isExistingOwner(userId);
+      }
+
+      /**
+       * @description Rules for a user's personalized career recommendations.
+       * @path /userProfiles/{userId}/careerRecommendations/{recommendationId}
+       * @allow A user (uid: 'user123') can (create) a new career recommendation for themselves.
+       * @deny A user (uid: 'user456') cannot (delete) a recommendation belonging to 'user123'.
+       * @principle Enforces document ownership within a user's private subcollection.
+       */
+      match /careerRecommendations/{recommendationId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && subcollectionHasValidOwnerLinkOnCreate(userId);
+        allow update: if isExistingOwner(userId) && subcollectionKeepsValidOwnerLinkOnUpdate();
+        allow delete: if isExistingOwner(userId);
+
+        /**
+         * @description Rules for a learning roadmap, nested under a recommendation.
+         * @path /userProfiles/{userId}/careerRecommendations/{recommendationId}/learningRoadmaps/{roadmapId}
+         * @allow A user (uid: 'user123') can (get) their own learning roadmaps.
+         * @deny An anonymous user cannot (list) any roadmaps.
+         * @principle Inherits ownership from the top-level {userId} in the path.
+         */
+        match /learningRoadmaps/{roadmapId} {
+          allow get: if isOwner(userId);
+          allow list: if isOwner(userId);
+          allow create: if isOwner(userId);
+          allow update: if isExistingOwner(userId);
+          allow delete: if isExistingOwner(userId);
+
+          /**
+           * @description Rules for individual steps within a learning roadmap.
+           * @path /userProfiles/{userId}/careerRecommendations/{recommendationId}/learningRoadmaps/{roadmapId}/roadmapSteps/{stepId}
+           * @allow A user (uid: 'user123') can (update) the status of their own roadmap step.
+           * @deny Any user cannot (get) another user's roadmap steps.
+           * @principle Inherits ownership from the top-level {userId} in the path.
+           */
+          match /roadmapSteps/{stepId} {
+            allow get: if isOwner(userId);
+            allow list: if isOwner(userId);
+            allow create: if isOwner(userId);
+            allow update: if isExistingOwner(userId);
+            allow delete: if isExistingOwner(userId);
+          }
+        }
+      }
+
+      /**
+       * @description Rules for a user's private chat sessions with the AI advisor.
+       * @path /userProfiles/{userId}/chatSessions/{sessionId}
+       * @allow A user (uid: 'user123') can (create) a new chat session for themselves.
+       * @deny A user (uid: 'user456') cannot (list) chat sessions belonging to 'user123'.
+       * @principle Enforces document ownership within a user's private subcollection.
+       */
+      match /chatSessions/{sessionId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && subcollectionHasValidOwnerLinkOnCreate(userId);
+        allow update: if isExistingOwner(userId) && subcollectionKeepsValidOwnerLinkOnUpdate();
+        allow delete: if isExistingOwner(userId);
+
+        /**
+         * @description Rules for individual messages within a private chat session.
+         * @path /userProfiles/{userId}/chatSessions/{sessionId}/chatMessages/{messageId}
+         * @allow A user (uid: 'user123') can (create) new messages in their own chat session.
+         * @deny A user (uid: 'user456') cannot (get) messages from another user's chat.
+         * @principle Inherits ownership from the top-level {userId} in the path.
+         */
+        match /chatMessages/{messageId} {
+          allow get: if isOwner(userId);
+          allow list: if isOwner(userId);
+          allow create: if isOwner(userId);
+          allow update: if isExistingOwner(userId);
+          allow delete: if isExistingOwner(userId);
+        }
+      }
+    }
+
+    // --------------------------------------------------------------------
+    // Public Read-Only Collections
+    // --------------------------------------------------------------------
+
+    /**
+     * @description Globally accessible list of skills. Read-only for all signed-in users.
+     * @path /skills/{skillId}
+     * @allow A signed-in user can (get) or (list) all skills.
+     * @deny An anonymous user cannot read skills.
+     * @deny Any user cannot (create), (update), or (delete) skills.
+     * @principle Secures public data by making it read-only for authenticated users.
+     */
+    match /skills/{skillId} {
+      allow get: if isSignedIn();
+      allow list: if isSignedIn();
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    /**
+     * @description Globally accessible list of career paths. Read-only for all signed-in users.
+     * @path /careers/{careerId}
+     * @allow A signed-in user can (get) or (list) all careers.
+     * @deny Any user cannot (create), (update), or (delete) careers.
+     * @principle Secures public data by making it read-only for authenticated users.
+     */
+    match /careers/{careerId} {
+      allow get: if isSignedIn();
+      allow list: if isSignedIn();
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    /**
+     * @description Globally accessible list of assessment questions. Read-only for all signed-in users.
+     * @path /questions/{questionId}
+     * @allow A signed-in user can (get) or (list) all questions.
+     * @deny Any user cannot (create), (update), or (delete) questions.
+     * @principle Secures public data by making it read-only for authenticated users.
+     */
+    match /questions/{questionId} {
+      allow get: if isSignedIn();
+      allow list: if isSignedIn();
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    /**
+     * @description Globally accessible list of tests. Read-only for all signed-in users.
+     * @path /tests/{testId}
+     * @allow A signed-in user can (get) or (list) all tests.
+     * @deny Any user cannot (create), (update), or (delete) tests.
+     * @principle Secures public data by making it read-only for authenticated users.
+     */
+    match /tests/{testId} {
+      allow get: if isSignedIn();
+      allow list: if isSignedIn();
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    /**
+     * @description Globally accessible list of learning resources. Read-only for all signed-in users.
+     * @path /resources/{resourceId}
+     * @allow A signed-in user can (get) or (list) all resources.
+     * @deny Any user cannot (create), (update), or (delete) resources.
+     * @principle Secures public data by making it read-only for authenticated users.
+     */
+    match /resources/{resourceId} {
+      allow get: if isSignedIn();
+      allow list: if isSignedIn();
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}

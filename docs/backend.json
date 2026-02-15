@@ -1,0 +1,757 @@
+{
+  "entities": {
+    "UserProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserProfile",
+      "type": "object",
+      "description": "Stores application-specific user profile information, linking to all user-generated content and progress.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserProfile entity."
+        },
+        "externalAuthId": {
+          "type": "string",
+          "description": "Unique identifier from the external authentication system (e.g., Firebase Auth UID), linking the application profile to the authentication record."
+        },
+        "givenName": {
+          "type": "string",
+          "description": "The user's given name, intended for display on the user dashboard and other personalized sections."
+        },
+        "email": {
+          "type": "string",
+          "description": "The user's primary email address, often retrieved from the authentication system and used for communication.",
+          "format": "email"
+        },
+        "dateJoined": {
+          "type": "string",
+          "description": "The timestamp when the user's profile was first created in the application.",
+          "format": "date-time"
+        },
+        "lastLogin": {
+          "type": "string",
+          "description": "The timestamp of the user's most recent login to the application.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "externalAuthId",
+        "givenName",
+        "email",
+        "dateJoined"
+      ]
+    },
+    "Skill": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Skill",
+      "type": "object",
+      "description": "Represents a distinct skill area, such as 'Programming Logic' or 'Data Analysis', used in assessments and roadmaps.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Skill entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The distinct name of the skill (e.g., 'Programming Logic', 'Problem Solving')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed explanation of what this skill encompasses."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description"
+      ]
+    },
+    "Career": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Career",
+      "type": "object",
+      "description": "Defines a specific IT career path, including general information, salary insights, and job demand trends.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Career entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The professional title of the IT career (e.g., 'Web Developer', 'Data Scientist')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A brief overview of the career path and its primary responsibilities."
+        },
+        "averageSalaryGlobal": {
+          "type": "number",
+          "description": "The estimated average annual salary for this career worldwide."
+        },
+        "averageSalaryLocal": {
+          "type": "number",
+          "description": "The estimated average annual salary for this career in Sri Lanka."
+        },
+        "growthTrendGlobal": {
+          "type": "string",
+          "description": "A textual description or percentage indicating the global job market growth trend for this career."
+        },
+        "growthTrendLocal": {
+          "type": "string",
+          "description": "A textual description or percentage indicating the local (Sri Lanka) job market growth trend for this career."
+        },
+        "topCompaniesGlobal": {
+          "type": "array",
+          "description": "A list of prominent companies globally known for hiring professionals in this career.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "topCompaniesLocal": {
+          "type": "array",
+          "description": "A list of prominent companies in Sri Lanka known for hiring professionals in this career.",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description"
+      ]
+    },
+    "Question": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Question",
+      "type": "object",
+      "description": "Represents an individual question used in skill assessments or personality quizzes, including its content, type, and answers.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Question entity."
+        },
+        "text": {
+          "type": "string",
+          "description": "The primary content or wording of the question."
+        },
+        "type": {
+          "type": "string",
+          "description": "The category of the question, such as 'MCQ' (Multiple Choice Question), 'CodingChallenge', 'ScenarioBased', or 'Personality'."
+        },
+        "difficulty": {
+          "type": "string",
+          "description": "The assessed difficulty level of the question (e.g., 'Easy', 'Medium', 'Hard')."
+        },
+        "skillIds": {
+          "type": "array",
+          "description": "References to Skill entities that this question helps to assess. (Relationship: Skill N:N Question)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "options": {
+          "type": "array",
+          "description": "A list of predefined answer choices, primarily used for MCQ and Personality question types.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "correctAnswer": {
+          "type": "string",
+          "description": "The expected correct answer for skill assessment questions (e.g., the correct option letter or value)."
+        },
+        "expectedCodeOutput": {
+          "type": "string",
+          "description": "For 'CodingChallenge' questions, the anticipated output or result of the correct code submission."
+        },
+        "scenarioDetails": {
+          "type": "string",
+          "description": "Additional descriptive text providing context for 'ScenarioBased' questions."
+        }
+      },
+      "required": [
+        "id",
+        "text",
+        "type",
+        "difficulty"
+      ]
+    },
+    "Test": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Test",
+      "type": "object",
+      "description": "Defines a collection of questions forming a complete assessment or quiz.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Test entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The formal name of the assessment or quiz (e.g., 'Programming Logic Assessment', 'Big Five Personality Quiz')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A summary describing the purpose and content of the test."
+        },
+        "testType": {
+          "type": "string",
+          "description": "Classification of the test, distinguishing between 'SkillAssessment' and 'PersonalityQuiz'."
+        },
+        "questionIds": {
+          "type": "array",
+          "description": "References to Question entities that are part of this test. (Relationship: Test N:N Question)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "testType",
+        "questionIds"
+      ]
+    },
+    "UserTestAttempt": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserTestAttempt",
+      "type": "object",
+      "description": "Records a user's attempt at a specific test, including their score and responses.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserTestAttempt entity, representing a single completed attempt by a user."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the UserProfile entity that made this test attempt. (Relationship: UserProfile 1:N UserTestAttempt)"
+        },
+        "testId": {
+          "type": "string",
+          "description": "Reference to the Test entity that was attempted. (Relationship: Test 1:N UserTestAttempt)"
+        },
+        "dateAttempted": {
+          "type": "string",
+          "description": "The timestamp indicating when the user completed and submitted this test attempt.",
+          "format": "date-time"
+        },
+        "score": {
+          "type": "number",
+          "description": "The numerical score achieved by the user on this specific test attempt."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "testId",
+        "dateAttempted",
+        "score"
+      ]
+    },
+    "CareerRecommendation": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "CareerRecommendation",
+      "type": "object",
+      "description": "Represents a personalized IT career recommendation generated for a specific user based on their assessment results.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the CareerRecommendation entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the UserProfile entity for whom this career recommendation was generated. (Relationship: UserProfile 1:N CareerRecommendation)"
+        },
+        "careerId": {
+          "type": "string",
+          "description": "Reference to the Career entity that is being recommended. (Relationship: Career 1:N CareerRecommendation)"
+        },
+        "recommendationDate": {
+          "type": "string",
+          "description": "The timestamp when this career recommendation was generated.",
+          "format": "date-time"
+        },
+        "scoreAlgorithmDetails": {
+          "type": "string",
+          "description": "Textual or structured details explaining the methodology or scores that led to this specific career recommendation."
+        },
+        "isCurrentSelection": {
+          "type": "boolean",
+          "description": "A boolean flag indicating if this recommendation is the user's currently active or preferred career path for tracking."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "careerId",
+        "recommendationDate"
+      ]
+    },
+    "LearningRoadmap": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "LearningRoadmap",
+      "type": "object",
+      "description": "A personalized learning roadmap outlining steps and resources for a user's chosen career path.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the LearningRoadmap entity."
+        },
+        "careerRecommendationId": {
+          "type": "string",
+          "description": "Reference to the CareerRecommendation entity for which this learning roadmap was created. (Relationship: CareerRecommendation 1:N LearningRoadmap)"
+        },
+        "roadmapTitle": {
+          "type": "string",
+          "description": "A user-friendly title for the personalized learning roadmap."
+        },
+        "description": {
+          "type": "string",
+          "description": "An introductory description or overview of the learning journey outlined in the roadmap."
+        },
+        "dateGenerated": {
+          "type": "string",
+          "description": "The timestamp when this learning roadmap was generated.",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "The current progression status of the overall roadmap (e.g., 'Generated', 'InProgress', 'Completed')."
+        }
+      },
+      "required": [
+        "id",
+        "careerRecommendationId",
+        "roadmapTitle",
+        "description",
+        "dateGenerated",
+        "status"
+      ]
+    },
+    "RoadmapStep": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "RoadmapStep",
+      "type": "object",
+      "description": "An individual step within a Learning Roadmap, detailing a specific learning task or milestone.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the RoadmapStep entity."
+        },
+        "learningRoadmapId": {
+          "type": "string",
+          "description": "Reference to the LearningRoadmap entity this step belongs to. (Relationship: LearningRoadmap 1:N RoadmapStep)"
+        },
+        "title": {
+          "type": "string",
+          "description": "A concise title for the individual learning task or milestone (e.g., 'Learn Python Basics')."
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed instructions or objectives for completing this specific step."
+        },
+        "order": {
+          "type": "number",
+          "description": "A numerical value defining the sequence of this step within its learning roadmap."
+        },
+        "estimatedDurationDays": {
+          "type": "number",
+          "description": "The estimated number of days required for a user to complete this step."
+        },
+        "status": {
+          "type": "string",
+          "description": "The current completion status of this individual step (e.g., 'NotStarted', 'InProgress', 'Completed')."
+        },
+        "resourceIds": {
+          "type": "array",
+          "description": "References to Resource entities that are recommended for this specific roadmap step. (Relationship: Resource N:N RoadmapStep)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "learningRoadmapId",
+        "title",
+        "description",
+        "order",
+        "status"
+      ]
+    },
+    "Resource": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Resource",
+      "type": "object",
+      "description": "Stores information about external learning resources like YouTube videos, online courses, or certifications.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Resource entity."
+        },
+        "title": {
+          "type": "string",
+          "description": "The title or name of the learning resource (e.g., 'Python for Beginners - Full Course')."
+        },
+        "type": {
+          "type": "string",
+          "description": "The category of the resource (e.g., 'YouTubeVideo', 'OnlineCourse', 'Certification', 'Article')."
+        },
+        "url": {
+          "type": "string",
+          "description": "The direct URL or link to access the resource.",
+          "format": "uri"
+        },
+        "description": {
+          "type": "string",
+          "description": "A brief summary of what the resource covers or offers."
+        },
+        "provider": {
+          "type": "string",
+          "description": "The platform, organization, or author providing the resource (e.g., 'Coursera', 'Udemy', 'freeCodeCamp', 'YouTube')."
+        },
+        "estimatedEffort": {
+          "type": "string",
+          "description": "A textual estimate of the time or effort needed to fully engage with the resource (e.g., '10 hours', '3 months')."
+        },
+        "cost": {
+          "type": "number",
+          "description": "The monetary cost of the resource, represented in a neutral currency unit (0 for free resources)."
+        },
+        "careerIds": {
+          "type": "array",
+          "description": "References to Career entities that this resource is broadly relevant to, independent of a specific roadmap. (Relationship: Career N:N Resource)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "type",
+        "url",
+        "description",
+        "provider"
+      ]
+    },
+    "ChatSession": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ChatSession",
+      "type": "object",
+      "description": "Represents a single conversation session with the AI Career Advisor.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the ChatSession entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the UserProfile entity participating in this chat session. (Relationship: UserProfile 1:N ChatSession)"
+        },
+        "startTime": {
+          "type": "string",
+          "description": "The timestamp marking the beginning of the chat conversation.",
+          "format": "date-time"
+        },
+        "endTime": {
+          "type": "string",
+          "description": "The timestamp marking the end of the chat conversation.",
+          "format": "date-time"
+        },
+        "topic": {
+          "type": "string",
+          "description": "A brief description of the main subject or purpose of the chat session."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "startTime"
+      ]
+    },
+    "ChatMessage": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ChatMessage",
+      "type": "object",
+      "description": "Stores individual messages exchanged within a ChatSession with the AI Career Advisor.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the ChatMessage entity."
+        },
+        "chatSessionId": {
+          "type": "string",
+          "description": "Reference to the ChatSession entity this message is a part of. (Relationship: ChatSession 1:N ChatMessage)"
+        },
+        "sender": {
+          "type": "string",
+          "description": "Indicates whether the message was sent by the 'User' or the 'AI' advisor."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "The timestamp when this specific message was sent or received.",
+          "format": "date-time"
+        },
+        "messageContent": {
+          "type": "string",
+          "description": "The textual content of the chat message."
+        }
+      },
+      "required": [
+        "id",
+        "chatSessionId",
+        "sender",
+        "timestamp",
+        "messageContent"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/userProfiles/{userId}",
+        "definition": {
+          "entityName": "UserProfile",
+          "schema": {
+            "$ref": "#/backend/entities/UserProfile"
+          },
+          "description": "Stores application-specific user profile information. The document ID for each UserProfile document MUST be the Firebase Authentication UID (`request.auth.uid`). Includes the user's given name for dashboard display. Denormalized externalAuthId for direct user ownership.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user, which MUST be equal to `request.auth.uid`."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/skills/{skillId}",
+        "definition": {
+          "entityName": "Skill",
+          "schema": {
+            "$ref": "#/backend/entities/Skill"
+          },
+          "description": "Globally accessible collection of defined skill areas. Homogeneous security posture for public read.",
+          "params": [
+            {
+              "name": "skillId",
+              "description": "The unique identifier for a specific skill."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/careers/{careerId}",
+        "definition": {
+          "entityName": "Career",
+          "schema": {
+            "$ref": "#/backend/entities/Career"
+          },
+          "description": "Globally accessible collection of defined IT career paths. Homogeneous security posture for public read, including salary and job demand insights.",
+          "params": [
+            {
+              "name": "careerId",
+              "description": "The unique identifier for a specific career path."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/questions/{questionId}",
+        "definition": {
+          "entityName": "Question",
+          "schema": {
+            "$ref": "#/backend/entities/Question"
+          },
+          "description": "Globally accessible collection of assessment questions. Homogeneous security posture for public read, used by various tests.",
+          "params": [
+            {
+              "name": "questionId",
+              "description": "The unique identifier for a specific question."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/tests/{testId}",
+        "definition": {
+          "entityName": "Test",
+          "schema": {
+            "$ref": "#/backend/entities/Test"
+          },
+          "description": "Globally accessible collection of predefined tests/quizzes. Homogeneous security posture for public read.",
+          "params": [
+            {
+              "name": "testId",
+              "description": "The unique identifier for a specific test."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/userProfiles/{userId}/testAttempts/{testAttemptId}",
+        "definition": {
+          "entityName": "UserTestAttempt",
+          "schema": {
+            "$ref": "#/backend/entities/UserTestAttempt"
+          },
+          "description": "Records a user's attempt at a specific test. This subcollection is privately owned by the user. Includes denormalized 'userId' for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user (from `request.auth.uid`)."
+            },
+            {
+              "name": "testAttemptId",
+              "description": "The unique identifier for a specific test attempt by the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/userProfiles/{userId}/careerRecommendations/{recommendationId}",
+        "definition": {
+          "entityName": "CareerRecommendation",
+          "schema": {
+            "$ref": "#/backend/entities/CareerRecommendation"
+          },
+          "description": "Stores personalized IT career recommendations generated for a user. This subcollection is privately owned by the user. Includes denormalized 'userId' for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user (from `request.auth.uid`)."
+            },
+            {
+              "name": "recommendationId",
+              "description": "The unique identifier for a specific career recommendation."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/userProfiles/{userId}/careerRecommendations/{recommendationId}/learningRoadmaps/{roadmapId}",
+        "definition": {
+          "entityName": "LearningRoadmap",
+          "schema": {
+            "$ref": "#/backend/entities/LearningRoadmap"
+          },
+          "description": "A personalized learning roadmap, nested under a specific career recommendation. This subcollection is privately owned by the user. Includes denormalized 'userId' from parent for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user (from `request.auth.uid`)."
+            },
+            {
+              "name": "recommendationId",
+              "description": "The unique identifier for the parent career recommendation."
+            },
+            {
+              "name": "roadmapId",
+              "description": "The unique identifier for a specific learning roadmap."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/userProfiles/{userId}/careerRecommendations/{recommendationId}/learningRoadmaps/{roadmapId}/roadmapSteps/{stepId}",
+        "definition": {
+          "entityName": "RoadmapStep",
+          "schema": {
+            "$ref": "#/backend/entities/RoadmapStep"
+          },
+          "description": "An individual step within a personalized learning roadmap. This subcollection is privately owned by the user. Includes denormalized 'userId' from parent for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user (from `request.auth.uid`)."
+            },
+            {
+              "name": "recommendationId",
+              "description": "The unique identifier for the parent career recommendation."
+            },
+            {
+              "name": "roadmapId",
+              "description": "The unique identifier for the parent learning roadmap."
+            },
+            {
+              "name": "stepId",
+              "description": "The unique identifier for a specific roadmap step."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/resources/{resourceId}",
+        "definition": {
+          "entityName": "Resource",
+          "schema": {
+            "$ref": "#/backend/entities/Resource"
+          },
+          "description": "Globally accessible collection of external learning resources. Homogeneous security posture for public read.",
+          "params": [
+            {
+              "name": "resourceId",
+              "description": "The unique identifier for a specific learning resource."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/userProfiles/{userId}/chatSessions/{sessionId}",
+        "definition": {
+          "entityName": "ChatSession",
+          "schema": {
+            "$ref": "#/backend/entities/ChatSession"
+          },
+          "description": "Represents a single conversation session with the AI Career Advisor. This subcollection is privately owned by the user. Includes denormalized 'userId' for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user (from `request.auth.uid`)."
+            },
+            {
+              "name": "sessionId",
+              "description": "The unique identifier for a specific chat session."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/userProfiles/{userId}/chatSessions/{sessionId}/chatMessages/{messageId}",
+        "definition": {
+          "entityName": "ChatMessage",
+          "schema": {
+            "$ref": "#/backend/entities/ChatMessage"
+          },
+          "description": "Stores individual messages exchanged within a ChatSession. This subcollection is privately owned by the user. Includes denormalized 'userId' from parent for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user (from `request.auth.uid`)."
+            },
+            {
+              "name": "sessionId",
+              "description": "The unique identifier for the parent chat session."
+            },
+            {
+              "name": "messageId",
+              "description": "The unique identifier for a specific chat message."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The recommended Firestore structure for Pathfinder AI strictly adheres to the core design principles, emphasizing Authorization Independence, Structural Segregation, and clear Access Modeling.The primary strategy for achieving **Authorization Independence** is aggressive denormalization, particularly for user-owned data. For example, `UserTestAttempt`, `CareerRecommendation`, `ChatSession`, `LearningRoadmap`, `RoadmapStep`, and `ChatMessage` documents, while nested under a specific user's path (e.g., `/userProfiles/{userId}/...`), also contain a `userId` field (or `externalAuthId` for `UserProfile`). This ensures that the document itself carries its authorization context, making rules simpler by avoiding `get()` operations to parent documents. While the hierarchical path already enforces ownership, this explicit denormalization provides an additional layer of robustness and clarity for rule evaluation and potential future refactoring. It also allows atomic creation of parent and child documents in transactions or batches, as authorization for the child does not depend on the parent's attributes being fully committed. Structural Segregation is applied by dividing data into two main categories: globally accessible data and user-specific private data. Global entities like Skills, Careers, Questions, Tests, and Resources are stored in top-level collections (e.g., `/skills/{skillId}`). These collections have a homogeneous security posture (read-only for all authenticated users), simplifying security rules significantly to `allow read: if request.auth != null;`. User-specific data, on the other hand, is exclusively nested under `/userProfiles/{userId}/...`. This ensures that all documents within a user's subcollection tree are implicitly owned by that user, making access rules straightforward: `allow read, write: if request.auth.uid == userId;`. This segregation directly supports **QAPs (Rules are not Filters)**. For global data, listing operations are naturally secure as all documents are public. For user-specific data, `list` operations are automatically filtered by the `request.auth.uid` matching the `{userId}` wildcard in the path, ensuring users only retrieve their own data. This eliminates the need for complex, inefficient, and insecure query-time filtering in security rules. The `UserProfile` collection is uniquely linked to `request.auth.uid` by using the Firebase Auth UID as the document ID, enabling direct and secure access to a user's profile upon login. The `givenName` field in the `UserProfile` is directly accessible via `/userProfiles/{request.auth.uid}` to display on the dashboard, fulfilling the user's specific request."
+  }
+}
