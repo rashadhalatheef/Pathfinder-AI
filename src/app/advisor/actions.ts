@@ -5,7 +5,7 @@ import { aiCareerAdvisorChatbot } from '@/ai/flows/ai-career-advisor-chatbot-flo
 export async function handleChatSubmit(input: string) {
   try {
     const result = await aiCareerAdvisorChatbot({ question: input });
-    return result.response;
+    return result;
   } catch (e) {
     console.error(e);
     // The user will see the 'Sorry, I encountered an error' message in the UI.
