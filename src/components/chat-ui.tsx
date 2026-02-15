@@ -4,10 +4,9 @@ import { useState, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Send, Loader2, Bot, User } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 type Message = {
   role: 'user' | 'assistant';
@@ -25,7 +24,6 @@ export default function ChatUI({
   const [input, setInput] = useState('');
   const [isPending, setIsPending] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const avatarUser = PlaceHolderImages.find(img => img.id === 'user-avatar-1');
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -81,7 +79,6 @@ export default function ChatUI({
               </div>
               {message.role === 'user' && (
                 <Avatar className="h-8 w-8">
-                  {avatarUser && <AvatarImage src={avatarUser.imageUrl} />}
                   <AvatarFallback>
                     <User />
                   </AvatarFallback>

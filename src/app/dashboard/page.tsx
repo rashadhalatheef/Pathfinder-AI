@@ -29,14 +29,11 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { dashboardData } from '@/lib/data';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { ArrowRight, Loader2 } from 'lucide-react';
 import { useUser } from '@/firebase';
 
 export default function DashboardPage() {
   const { user, isUserLoading } = useUser();
-  const avatar = PlaceHolderImages.find((img) => img.id === 'user-avatar-1');
 
   if (isUserLoading) {
     return (
@@ -61,17 +58,9 @@ export default function DashboardPage() {
   
   return (
     <div className="container py-8">
-      <div className="flex items-center gap-4 mb-8">
-        <Avatar className="h-16 w-16">
-          {user.photoURL ? <AvatarImage src={user.photoURL} alt={user.displayName || 'User Avatar'} /> : avatar && <AvatarImage src={avatar.imageUrl} alt="User Avatar" />}
-          <AvatarFallback>
-            {user.displayName?.charAt(0).toUpperCase() || 'U'}
-          </AvatarFallback>
-        </Avatar>
-        <div>
-          <h1 className="text-3xl font-bold font-headline">Welcome Back, {user.displayName || 'User'}!</h1>
-          <p className="text-muted-foreground">Here is your career progress overview.</p>
-        </div>
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold font-headline">Welcome Back, {user.displayName || 'User'}!</h1>
+        <p className="text-muted-foreground">Here is your career progress overview.</p>
       </div>
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
