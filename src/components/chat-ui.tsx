@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useEffect, useActionState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -23,23 +23,28 @@ export default function ChatUI({ serverAction }: ChatUIProps) {
     { role: 'assistant', content: "Hello! How can I help you with your IT career today?" },
   ]);
   const [input, setInput] = useState('');
+  const [isPending, setIsPending] = useState(false);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const avatarUser = PlaceHolderImages.find(img => img.id === 'user-avatar-1');
 
-  const [state, formAction, isPending] = useActionState(
-    async (_: string | null, formData: FormData) => {
-      const userInput = formData.get('input') as string;
-      if (!userInput) return null;
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!input.trim() || isPending) return;
 
-      setMessages((prev) => [...prev, { role: 'user', content: userInput }]);
-      setInput('');
+    const userInput = input.trim();
+    setMessages((prev) => [...prev, { role: 'user', content: userInput }]);
+    setInput('');
+    setIsPending(true);
 
+    try {
       const result = await serverAction(userInput);
       setMessages((prev) => [...prev, { role: 'assistant', content: result }]);
-      return result;
-    },
-    null
-  );
+    } catch (err) {
+      setMessages((prev) => [...prev, { role: 'assistant', content: 'Sorry, I encountered an error.' }]);
+    } finally {
+      setIsPending(false);
+    }
+  };
 
   useEffect(() => {
     if (scrollAreaRef.current) {
@@ -105,7 +110,7 @@ export default function ChatUI({ serverAction }: ChatUIProps) {
         </div>
       </ScrollArea>
       <div className="p-4 bg-background border-t">
-        <form action={formAction} className="flex items-center gap-2">
+        <form onSubmit={handleSubmit} className="flex items-center gap-2">
           <Input
             name="input"
             value={input}
