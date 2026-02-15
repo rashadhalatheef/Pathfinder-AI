@@ -1,3 +1,64 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-background",
+      "description": "Abstract teal and coral geometric shapes on a light background",
+      "imageUrl": "https://images.unsplash.com/photo-1454117096348-e4abbeba002c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8YWJzdHJhY3QlMjBnZW9tZXRyaWN8ZW58MHx8fHwxNzcxMDM3NTY3fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "abstract geometric"
+    },
+    {
+      "id": "assessment-feature",
+      "description": "A person taking a test on a computer",
+      "imageUrl": "https://images.unsplash.com/photo-1501504905252-473c47e087f8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxjb21wdXRlciUyMHRlc3R8ZW58MHx8fHwxNzcxMTQyNTkxfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "computer test"
+    },
+    {
+      "id": "personality-feature",
+      "description": "Illustration of a brain with puzzle pieces",
+      "imageUrl": "https://images.unsplash.com/photo-1769162019454-7b8535e7011d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxicmFpbiUyMHB1enpsZXxlbnwwfHx8fDE3NzExNDI1OTJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "brain puzzle"
+    },
+    {
+      "id": "recommendation-feature",
+      "description": "A signpost pointing in different directions, symbolizing career paths",
+      "imageUrl": "https://images.unsplash.com/photo-1603616520733-9b549b40ca8f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxwYXRoJTIwc2lnbnBvc3R8ZW58MHx8fHwxNzcxMTQyNTkxfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "path signpost"
+    },
+    {
+      "id": "auth-background",
+      "description": "Abstract background for authentication pages",
+      "imageUrl": "https://images.unsplash.com/photo-1558591710-4b4a1ae0f04d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxhYnN0cmFjdCUyMGJhY2tncm91bmR8ZW58MHx8fHwxNzcxMDkyODk2fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "abstract background"
+    },
+    {
+      "id": "web-developer-banner",
+      "description": "Code on a screen",
+      "imageUrl": "https://images.unsplash.com/photo-1529429612779-c8e40ef2f36d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxjb2RlJTIwc2NyZWVufGVufDB8fHx8MTc3MTA3NjQxNXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "code screen"
+    },
+    {
+      "id": "data-scientist-banner",
+      "description": "Abstract data visualization",
+      "imageUrl": "https://images.unsplash.com/photo-1504868584819-f8e8b4b6d7e3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxkYXRhJTIwdmlzdWFsaXphdGlvbnxlbnwwfHx8fDE3NzEwODI3MDV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "data visualization"
+    },
+    {
+      "id": "cybersecurity-analyst-banner",
+      "description": "Digital lock and security icons",
+      "imageUrl": "https://images.unsplash.com/photo-1617228679684-890412dc57a5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxkaWdpdGFsJTIwc2VjdXJpdHl8ZW58MHx8fHwxNzcxMTQyNTkyfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "digital security"
+    },
+    {
+      "id": "software-engineer-banner",
+      "description": "Flowchart of an algorithm",
+      "imageUrl": "https://images.unsplash.com/photo-1666278749123-6cc58220fda9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxhbGdvcml0aG0lMjBmbG93Y2hhcnR8ZW58MHx8fHwxNzcxMTQyNTkxfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "algorithm flowchart"
+    },
+    {
+      "id": "user-avatar-1",
+      "description": "User avatar",
+      "imageUrl": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxwZXJzb24lMjBwb3J0cmFpdHxlbnwwfHx8fDE3NzEwNDg3OTh8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "person portrait"
+    }
+  ]
 }

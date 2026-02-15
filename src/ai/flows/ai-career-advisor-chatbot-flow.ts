@@ -1,0 +1,57 @@
+'use server';
+/**
+ * @fileOverview An AI-powered chatbot career advisor that provides personalized guidance.
+ *
+ * - aiCareerAdvisorChatbot - A function that handles the AI career advisor chatbot interaction.
+ * - AICareerAdvisorChatbotInput - The input type for the aiCareerAdvisorChatbot function.
+ * - AICareerAdvisorChatbotOutput - The return type for the aiCareerAdvisorChatbot function.
+ */
+
+import { ai } from '@/ai/genkit';
+import { z } from 'genkit';
+
+const AICareerAdvisorChatbotInputSchema = z
+  .string()
+  .describe(
+    'The user\'s question about IT careers, learning resources, or general career advice.'
+  );
+export type AICareerAdvisorChatbotInput = z.infer<
+  typeof AICareerAdvisorChatbotInputSchema
+>;
+
+const AICareerAdvisorChatbotOutputSchema = z
+  .string()
+  .describe('The AI career advisor\'s response.');
+export type AICareerAdvisorChatbotOutput = z.infer<
+  typeof AICareerAdvisorChatbotOutputSchema
+>;
+
+export async function aiCareerAdvisorChatbot(
+  input: AICareerAdvisorChatbotInput
+): Promise<AICareerAdvisorChatbotOutput> {
+  return aiCareerAdvisorChatbotFlow(input);
+}
+
+const aiCareerAdvisorChatbotPrompt = ai.definePrompt({
+  name: 'aiCareerAdvisorChatbotPrompt',
+  input: { schema: AICareerAdvisorChatbotInputSchema },
+  output: { schema: AICareerAdvisorChatbotOutputSchema },
+  prompt: `You are an AI Career Advisor specialized in Information Technology (IT) careers.
+Your goal is to provide helpful, personalized, and actionable guidance to users asking questions about IT career paths, recommended learning resources, and general career advice.
+
+Respond to the user's question clearly and concisely, offering insightful information. If you need more context to give a better answer, you can ask follow-up questions.
+
+User's question: {{{this}}}`,
+});
+
+const aiCareerAdvisorChatbotFlow = ai.defineFlow(
+  {
+    name: 'aiCareerAdvisorChatbotFlow',
+    inputSchema: AICareerAdvisorChatbotInputSchema,
+    outputSchema: AICareerAdvisorChatbotOutputSchema,
+  },
+  async (input) => {
+    const { output } = await aiCareerAdvisorChatbotPrompt(input);
+    return output!;
+  }
+);
