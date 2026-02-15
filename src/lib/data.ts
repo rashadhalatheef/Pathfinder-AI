@@ -1,31 +1,31 @@
 export const personalityQuestions = [
   {
     trait: 'openness',
-    question: 'I have a rich vocabulary and enjoy complex ideas.',
+    question: 'I enjoy exploring new technologies and unconventional approaches to solve problems.',
   },
   {
     trait: 'conscientiousness',
-    question: 'I am always prepared and pay attention to details.',
+    question: 'When working on a project, I pay close attention to details and strive for high-quality, bug-free code.',
   },
   {
     trait: 'extraversion',
-    question: 'I feel comfortable around people and start conversations.',
+    question: 'I thrive in collaborative environments and enjoy discussing ideas in team meetings or pair programming sessions.',
   },
   {
     trait: 'agreeableness',
-    question: 'I am interested in other people and sympathize with their feelings.',
+    question: 'I find it rewarding to help teammates, share knowledge, and provide constructive feedback on their code.',
   },
   {
     trait: 'neuroticism',
-    question: 'I get stressed out easily and have frequent mood swings.',
+    question: 'I feel stressed or frustrated when a critical system fails or when I\'m under pressure to meet a tight deadline.',
   },
   {
     trait: 'openness',
-    question: 'I am imaginative and have a vivid imagination.',
+    question: 'I am curious about how systems work and often find myself deconstructing them to understand them better.',
   },
   {
     trait: 'conscientiousness',
-    question: 'I like order and follow a schedule.',
+    question: 'I prefer having a well-defined plan and clear requirements before starting a coding task.',
   },
 ];
 
