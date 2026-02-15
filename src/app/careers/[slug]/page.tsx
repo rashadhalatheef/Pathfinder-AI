@@ -16,14 +16,6 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import {
-    Bar,
-    BarChart,
-    ResponsiveContainer,
-    XAxis,
-    YAxis,
-    Tooltip,
-  } from 'recharts';
-import {
   DollarSign,
   TrendingUp,
   Globe,
@@ -35,6 +27,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
+import SalaryChart from '@/components/salary-chart';
 
 type Props = {
   params: { slug: string };
@@ -113,25 +106,7 @@ export default function CareerPage({ params }: Props) {
 
           <TabsContent value="insights" className="mt-8">
             <div className="grid md:grid-cols-2 gap-8">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <DollarSign className="h-5 w-5 text-primary" />
-                    Salary Insights
-                  </CardTitle>
-                  <CardDescription>Average annual salary (in K USD for Global, K LKR for local)</CardDescription>
-                </CardHeader>
-                <CardContent className="h-[250px]">
-                <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={salaryChartData}>
-                        <XAxis dataKey="name" stroke="#888888" fontSize={12} tickLine={false} axisLine={false} />
-                        <YAxis stroke="#888888" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `${value}`} />
-                        <Tooltip cursor={{fill: 'hsl(var(--muted))'}} contentStyle={{backgroundColor: 'hsl(var(--background))', borderColor: 'hsl(var(--border))'}} />
-                        <Bar dataKey="salary" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
-                    </BarChart>
-                </ResponsiveContainer>
-                </CardContent>
-              </Card>
+              <SalaryChart data={salaryChartData} />
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
