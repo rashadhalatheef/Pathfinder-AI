@@ -9,6 +9,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'zod';
+import { careerData } from '@/lib/data';
 
 const AICareerRecommendationInputSchema = z.object({
   programmingLogicScore: z
@@ -109,6 +110,8 @@ export async function recommendITCareers(
   return aiCareerRecommendationFlow(input);
 }
 
+const availableCareers = Object.values(careerData).map(c => c.title).join(', ');
+
 const aiCareerRecommendationPrompt = ai.definePrompt({
   name: 'aiCareerRecommendationPrompt',
   input: {schema: AICareerRecommendationInputSchema},
@@ -136,8 +139,10 @@ User Preferences:
 - Work Style Preferences: {{#each workStylePreferences}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}
 - Stated IT Interests: {{#each itInterests}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}
 
-Based on these results, especially the user's stated interests, recommend a list of suitable IT careers. For each recommendation, provide:
-1.  The career name (e.g., 'Web Developer', 'Data Scientist', 'Cybersecurity Analyst').
+Based on these results, especially the user's stated interests, recommend a list of suitable IT careers. You MUST choose careers from the following list: ${availableCareers}.
+
+For each recommendation, provide:
+1.  The career name (e.g., 'Web Developer', 'Data Scientist'). The name MUST be an exact match from the list of available careers provided above.
 2.  A match score from 0-100, indicating alignment.
 3.  Detailed reasoning explaining why this career is a good fit, explicitly referencing the user's scores, preferences, and interests.
 4.  A boolean flag 'suitableForYou' (true if highly suitable, false otherwise).
